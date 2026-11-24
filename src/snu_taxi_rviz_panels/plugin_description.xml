@@ -1,0 +1,13 @@
+<library path="snu_taxi_rviz_panels">
+  <class name="snu_taxi_rviz_panels/ControlPlots"
+         type="snu_taxi_rviz_panels::ControlPlotsPanel"
+         base_class_type="rviz_common::Panel">
+    <description>
+      Rolling plots on one time axis: commanded (/control/&lt;ego&gt;/command) vs
+      measured front/rear steering (wheel odometry), actuation speed reference /
+      GT / est speed with the throttle and brake CARLA applied, and localization
+      error (est - GT along / cross / yaw, running xy rms). Hover for values,
+      click to pause, right-click for the time window.
+    </description>
+  </class>
+</library>

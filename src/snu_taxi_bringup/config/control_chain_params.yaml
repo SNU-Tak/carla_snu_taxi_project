@@ -1,0 +1,63 @@
+# ============================================================
+# control_chain_params.yaml — 제어 체인 파라미터 (CARLA adapter)
+# ============================================================
+# snu_taxi_ad_carla.launch.py 가 이 파일을 lower_controller (lower_legacy) 와
+# carla_control_adapter 에 넘긴다 (섹션 이름 = 노드 이름). lower_controller 는 조정할
+# 값이 모두 런치에서 오므로 (아래 ⚠ 목록) 섹션이 없다. actuation 노드는 런치가 직접
+# 파라미터를 만든다.
+# 메시지 계약: snu_taxi_control_msgs/msg/*.msg 주석
+# 값은 각 노드의 코드 기본값과 같다 (튜닝 시작점). 여기서 바꾸면 노드 기본값보다 우선한다.
+#
+# ⚠ 차량/액추에이터 공통값은 여기에 쓰지 않는다. 런치가 snu_taxi_ad_params.yaml 의
+#   snu_taxi_vehicle 섹션 + 페달맵 + 런치 override (v_nom / v_max / speed_cap_mps)
+#   를 이 파일 "뒤에" 넘겨 덮어쓰므로, 여기 적어도 적용되지 않는다:
+#     carla_control_adapter: use_sim_time, ego_role_name, delta_f_max_deg,
+#                            delta_r_max_deg, v_max
+#     lower_controller:      use_sim_time, ego_role_name, a_max,
+#                            control_accel_deadband, control_brake_deadband,
+#                            control_stop_hold_brake, control_throttle_max,
+#                            control_brake_max, control_pedal_map_* (표)
+#   (바꾸려면 snu_taxi_vehicle 섹션의 vehicle_* 를, control_* 는
+#   pedal_map_<이름>.yaml (launch 인자 pedal_map) 을 바꿀 것.)
+#
+# 토픽 이름은 노드가 ego_role_name 으로 만든다 (기본 ego_vehicle):
+#   /control/<ego>/command, /control/<ego>/actuator,
+#   /carla/<ego>/vehicle_control_cmd, /carla/<ego>/wheel_odometry, ...
+# 시간 관련 값은 모두 sim time 기준 (use_sim_time true).
+# 숫자는 소수점까지 쓰는 것을 권장 (예: 1.0). 일반 ROS 노드의 double 파라미터는
+# 정수 값을 타입 불일치로 거부한다.
+
+carla_control_adapter:
+  ros__parameters:
+    # 워치독: ActuatorCommand 가 이 시간 이상 안 오면 throttle 0, brake 1 (조향은
+    # 마지막 값 유지) 을 계속 발행. 첫 명령 전에도 brake 유지. CARLA 는 마지막
+    # 명령을 무한히 유지하므로 체인의 노드가 죽었을 때 차를 세우는 유일한 장치다.
+    # 판단 기준은 명령 stamp 가 아니라 수신 시각(sim). 하위 제어기의 명령 간격이
+    # 이보다 길면 정상 주행 중에도 제동이 걸린다.
+    watchdog_timeout_s: 0.3        # [s, sim time] — 20 Hz sim 기준 6 tick
+    watchdog_rate_hz: 20.0         # 워치독 브레이크 발행 주기 [Hz, sim time]
+    summary_period_s: 10.0         # 상태 요약 로그 주기 [s, sim time] (0 = 끔)
+
+    # ── 속도 안전장치 (명령 신선도와 무관) ─────────────────────────
+    # 워치독은 명령이 '끊긴' 것만 본다. localization 이 멈추거나 틀린 채 (예: 추정기가
+    # est 속도 0 으로 굳음) 계속 발행되면 플래너·제어 체인은 신선한 가속 명령을
+    # 내고 워치독은 조용하다. 그래서 차량 자신의 바퀴 속도
+    #   v_wheel = 평균(|wheel_omega_i| * wheel_radius_i)   (/carla/<ego>/wheel_odometry)
+    # 를 est 속도 v_est = hypot(vx, vy) (/localization/<ego>/odometry) 와 비교해, 아래 중
+    # 하나면 들어오는 명령을 throttle 0, brake 1 로 덮어쓴다 (조향·hand_brake 는 명령값,
+    # ERROR 로그는 episode 당 한 번). 과속은 세 조건이 safety_clear_s 동안 연속 해소되면 해제,
+    # localization 실패(불일치·est 끊김)는 localization_fault_latch 가 true 면 재시작 전까지 유지.
+    #   과속:    v_wheel > v_max + overspeed_margin_mps 가 overspeed_hold_s 넘게
+    #   불일치:  |v_wheel - v_est| > speed_mismatch_mps 가 mismatch_hold_s 넘게 (est 신선할 때)
+    #   est 끊김: est 가 est_timeout_s 넘게 없음 (stamp 기준) 이고 v_wheel > est_stale_min_speed_mps
+    # v_max 는 런치가 체인 v_max 를 넣는다 (위 ⚠ 목록, 여기 적어도 무시됨).
+    # v_wheel 은 바퀴 접지점 속력이라 급회전에서 중심 속력보다 조금 크다 (zoox 역상 R 4 m 에서 x1.05).
+    speed_safety_enable: true      # false = 끔 (est odometry 구독도 안 함)
+    overspeed_margin_mps: 0.5      # [m/s] v_max 위 여유
+    overspeed_hold_s: 0.3          # [s, sim] 과속이 이보다 길게 이어져야 발동
+    speed_mismatch_mps: 1.0        # [m/s] 바퀴 속도와 est 속도 차이 한계
+    mismatch_hold_s: 1.0           # [s, sim] 불일치가 이보다 길게 이어져야 발동 (est 지연·급제동 흡수)
+    est_timeout_s: 1.0             # [s, sim] est odometry 나이 (now - stamp) 한계 (est 정상 간격 0.2~0.3 s)
+    est_stale_min_speed_mps: 0.3   # [m/s] est 끊김은 이보다 빠를 때만 발동 (서 있으면 판단 안 함)
+    safety_clear_s: 2.0            # [s, sim] 해제까지 세 조건이 연속으로 해소돼야 하는 시간 (과속 해제용)
+    localization_fault_latch: true # localization 실패로 걸린 제동은 재시작 전까지 유지 (정지 상태에선 est 정상 여부를 알 수 없음)

@@ -1,0 +1,33 @@
+repositories:
+  snu_taxi_interfaces:
+    type: git
+    url: https://github.com/SNU-Tak/snu_taxi_interfaces.git
+    version: main
+  snu_taxi_perception:
+    type: git
+    url: https://github.com/SNU-Tak/snu_taxi_perception.git
+    version: main
+  snu_taxi_offline_route:
+    type: git
+    url: https://github.com/SNU-Tak/snu_taxi_offline_route.git
+    version: main
+  snu_taxi_actuation:
+    type: git
+    url: https://github.com/SNU-Tak/snu_taxi_actuation.git
+    version: main
+  snu_taxi_sampling_planner:
+    type: git
+    url: https://github.com/SNU-Tak/snu_taxi_sampling_planner.git
+    version: main
+  snu_taxi_rl_planner:
+    type: git
+    url: https://github.com/SNU-Tak/snu_taxi_rl_planner.git
+    version: main
+  carla-ros-bridge:
+    type: git
+    url: https://github.com/SNU-Tak/carla-ros-bridge.git
+    version: main
+  ros-carla-msgs:
+    type: git
+    url: https://github.com/SNU-Tak/ros-carla-msgs.git
+    version: main

@@ -1,0 +1,76 @@
+# ============================================================
+# carla_scene_params.yaml — CARLA scene setup (traffic + parked vehicles)
+# ------------------------------------------------------------
+# These are the launch-arg DEFAULTS for both vehicle spawners
+# (snu_taxi_ad_carla.launch.py reads them here). Edit to tune the scene WITHOUT
+# touching the launch file. A `ros2 launch ... traffic_X:=Y` override still
+# wins over these.
+#
+# spawn_parked_vehicles:=true 는 지도의 주차 차선(OpenDRIVE parking lane)을 채운다
+# (2026-11-17). spawn_traffic 은 주행 차로 위의 주행/정차 차량이다.
+# ============================================================
+
+# ------------------------------------------------------------
+# Traffic (spawn_traffic.py) — the scene's vehicles (spawn_traffic:=true).
+# run_snu_taxi.sh and a bare ros2 launch both read these defaults, so every
+# entry point builds the same scene.
+# ------------------------------------------------------------
+
+traffic_count: 30                   # 총 대수 (주행 + 차선 위 정차)
+traffic_radius: 250.0               # ego 주변 스폰 반경 [m]. 기본 150은 맵 장축(533 m)을 못 덮음
+traffic_moving_fraction: 0.75       # 주행 비율 (나머지는 차선 위 정차)
+traffic_speed_kmh: 7.5              # 주행 기본 속도. ego 순항 7.8 미만 유지 (추월차 추돌은 회피 불가 판정)
+traffic_fast_fraction: 0.5          # 주행 차량 중 빠른 그룹 비율
+traffic_fast_factor: 1.0            # 빠른 그룹 속도 배율 (1.0 = ego보다 빠른 차 없음)
+traffic_slow_fraction: 0.25         # 주행 차량 중 느린 그룹 비율
+traffic_slow_factor: 0.6            # 느린 그룹 속도 배율
+traffic_middle_lanes_only: true     # 주행 차량이 방향별 맨 왼쪽/오른쪽 차선을 안 씀 (정지는 바깥 차선도)
+traffic_relocate_min_ego_gap: 60.0  # stuck mover 재배치 시 ego 최소 거리 [m] (ego 근처에 갑자기 나타나지 않게)
+traffic_seed: 11                    # 배치 시드
+
+# town별 traffic 값. town:= 이 일치하고 launch 인자를 기본값 그대로 둔 키만 위
+# 값을 대체한다 (CLI로 준 값은 그대로 우선).
+# 형식: <town>: {traffic_count: N, traffic_middle_lanes_only: false, ...}
+# snu_eng_upper 는 대부분 편도 1차선이라 traffic_middle_lanes_only: true 면 주행 차량 후보가 0 곳이다.
+traffic_town_overrides:
+  snu_eng_upper:
+    traffic_middle_lanes_only: false
+
+# ------------------------------------------------------------
+# Parked (spawn_parked_vehicles.py) — parking lanes along the ego's start.
+# ------------------------------------------------------------
+
+parked_vehicle_ahead_m: 150.0           # ego 출발점에서 진행 방향 (route 경로를 따라) [m]
+parked_vehicle_behind_m: 20.0           # ego 출발점 뒤쪽 [m]
+parked_vehicle_occupancy: 0.9           # 6.5 m 칸마다 채울 확률
+parked_vehicle_bus_stop_margin_m: 10.0  # 버스 정류장(지도의 *Stop_Sign* 메시) 앞뒤로 비울 거리 [m]
+
+# ------------------------------------------------------------
+# Vehicle mix — weights, normalised by their sum (so 6:3:2:1:1 and
+# 60:30:20:10:10 mean the same thing). Both spawners draw the whole plan up
+# front and retry a blueprint at another spot when it loses a spawn
+# collision, so these weights are what actually lands: no correction factor
+# for the fact that a 3.2 m wide bus fits fewer spots than a car. A blueprint missing from the CARLA build is dropped and the
+# rest keep their relative weights.
+# ------------------------------------------------------------
+
+traffic_vehicle_mix:                     # 씬의 차량 차종 가중치 (주행 + 차선 위 정차 양쪽). 버스 : 승용차·SUV = 2 : 1
+  vehicle.snu.bus_5511: 4                # 11.4 x 3.2 m 커스텀 버스 (v2 packaged 이후)
+  vehicle.snu.bus_5513: 4
+  vehicle.snu.bus_5516: 4
+  vehicle.snu.bus_gwanak02: 4
+  vehicle.snu.shuttle: 4                 # 11.9 x 3.2 m 교내 셔틀
+  vehicle.tesla.model3: 4                # 승용차
+  vehicle.toyota.prius: 2
+  vehicle.nissan.patrol_2021: 2          # SUV
+  vehicle.mercedes.coupe_2020: 1
+  vehicle.audi.a2: 1
+
+traffic_parked_vehicle_mix: {}           # 차선 위 정차분만의 가중치. 비우면 traffic_vehicle_mix를 그대로 쓴다.
+
+parked_vehicle_mix:                    # 주차 차선 차량의 차종 (주차 차선 폭 2.5 m라 승용차만)
+  vehicle.tesla.model3: 4
+  vehicle.toyota.prius: 2
+  vehicle.nissan.patrol_2021: 2
+  vehicle.mercedes.coupe_2020: 1
+  vehicle.audi.a2: 1

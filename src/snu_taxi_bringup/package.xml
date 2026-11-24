@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>snu_taxi_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files and configs for the SNU Taxi autonomy stack + CARLA ROS bridge</description>
+  <maintainer email="41465092+junhakim308@users.noreply.github.com">junhakim308</maintainer>
+  <license>MIT</license>
+  <author email="41465092+junhakim308@users.noreply.github.com">junhakim308</author>
+  <author email="186244592+Yong-m@users.noreply.github.com">Yong-m</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>snu_taxi_sampling_planner</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- the python node scripts installed to lib/ (drive_waypoints, ...) -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>snu_taxi_interfaces</exec_depend>
+  <exec_depend>snu_taxi_control_msgs</exec_depend>
+  <exec_depend>carla_msgs</exec_depend>
+  <!-- snu_taxi_carla.rviz 가 ControlPlots 패널을 쓴다 (packages-up-to 빌드에 포함되게) -->
+  <exec_depend>snu_taxi_rviz_panels</exec_depend>
+  <!-- 제어 체인 (actuation, lower_controller:=legacy, carla_control_adapter).
+       build_workspace.sh 는 packages-up-to snu_taxi_bringup 이라 여기 없으면 빌드되지 않는다 -->
+  <exec_depend>snu_taxi_actuation</exec_depend>
+  <exec_depend>snu_taxi_lower_controller</exec_depend>
+  <exec_depend>snu_taxi_perception</exec_depend>
+  <exec_depend>snu_taxi_route_planner</exec_depend>
+  <exec_depend>snu_taxi_offline_map</exec_depend>
+  <exec_depend>carla_ros_bridge</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

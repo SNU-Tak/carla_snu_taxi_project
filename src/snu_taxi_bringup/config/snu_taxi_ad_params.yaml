@@ -1,0 +1,17 @@
+# ============================================================
+# snu_taxi_ad_params.yaml — SNU Taxi AD runtime parameters
+# ============================================================
+# Perception is CARLA ground truth (object_detection_node, localization): those
+# nodes take only use_sim_time / ego_role_name / topics from the launch, so no
+# section for them lives here.
+
+# Vehicle values shared by the control chain and the planners. No node has this
+# name: snu_taxi_ad_carla.launch.py reads the section (_VEHICLE_SECTION) and hands
+# the values to actuation / lower controller / adapter and the sampling planner.
+snu_taxi_vehicle:
+  ros__parameters:
+    vehicle_wheelbase: 2.5              # zoox (vehicle.snu.zoox)
+    vehicle_delta_f_max_deg: 30.0
+    vehicle_delta_r_max_deg: 30.0
+    vehicle_v_nom: 5.56                 # cruise [m/s] (20 km/h); v_nom:= overrides
+    vehicle_v_max: 8.33                 # chain speed ceiling [m/s] (30 km/h); v_max:= overrides

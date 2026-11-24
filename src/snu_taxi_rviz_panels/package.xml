@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>snu_taxi_rviz_panels</name>
+  <version>0.1.0</version>
+  <description>RViz panel for the SNU Taxi AD stack: steering / speed / pedal / localization-error rolling plots (ControlPlots).</description>
+  <maintainer email="41465092+junhakim308@users.noreply.github.com">junhakim308</maintainer>
+  <license>MIT</license>
+  <author email="41465092+junhakim308@users.noreply.github.com">junhakim308</author>
+  <author email="186244592+Yong-m@users.noreply.github.com">Yong-m</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rviz_common</depend>
+  <depend>pluginlib</depend>
+  <depend>std_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>carla_msgs</depend>
+  <depend>snu_taxi_control_msgs</depend>
+  <build_depend>qtbase5-dev</build_depend>
+  <exec_depend>libqt5-widgets</exec_depend>
+
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

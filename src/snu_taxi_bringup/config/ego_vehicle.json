@@ -1,0 +1,36 @@
+{
+  "objects": [
+    {
+      "type": "sensor.pseudo.objects",
+      "id": "objects"
+    },
+    {
+      "type": "vehicle.snu.zoox",
+      "id": "ego_vehicle",
+      "sensors": [
+        {
+          "type": "sensor.other.gnss",
+          "id": "gnss",
+          "spawn_point": { "x": 0.0, "y": 0.0, "z": 0.0 }
+        },
+        {
+          "type": "sensor.other.imu",
+          "id": "imu",
+          "spawn_point": { "x": 0.0, "y": 0.0, "z": 0.0 }
+        },
+        {
+          "type": "sensor.pseudo.tf",
+          "id": "tf"
+        },
+        {
+          "type": "sensor.pseudo.odom",
+          "id": "odometry"
+        },
+        {
+          "type": "sensor.pseudo.wheel_odom",
+          "id": "wheel_odometry"
+        }
+      ]
+    }
+  ]
+}

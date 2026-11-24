@@ -1,0 +1,161 @@
+name: zoox_ot128_2_qt128_2_realtime
+# vehicle.snu.zoox (3.63 x 1.90 x 1.94 m, origin at ground centre): OT128 x2 +
+# QT128 x2, mounts on the zoox body (front/rear at the bumpers x = +-1.80, sides
+# at the body edge y = +-0.95, below the 1.94 m roof), plus six surround RGB
+# cameras and a chase camera. Perception is CARLA ground truth, so nothing reads
+# these sensors: spawn_lidar / spawn_rgb_camera are false by default and turn
+# them on for RViz views or recordings only.
+# Physically attainable 32-channel realtime approximation: both lidars keep
+# their REAL per-channel azimuth step and only 32 of the 128 rings are read out.
+# Point rate scales with the ring count, `pps = rotation * hfov * channels / d`,
+# so holding d fixed means pps *= 32/128.
+#
+# OT128, d = 0.4 deg. Horizontal resolution is not uniform across the 128
+# channels: at 20 Hz High Resolution gives 0.2 deg to ch 25-88 and 0.4 deg to
+# the other 64, and Standard gives 0.4 deg to every channel (user manual
+# O01-en-260810 S4.2). 0.4 deg is the
+# coarser per-channel value, which is what a 32-ring readout taken from outside
+# ch 25-88 actually delivers -- and it is exactly Standard mode, the only OT128
+# setting CARLA's uniform firing model reproduces per channel.
+#   20 * 180 * 32 / 0.4 = 288,000 pps
+# A 128-channel High-Res readout would instead use the channel AVERAGE
+# (1,728,000 pps -> d 0.2667 deg), so this profile is 2/3 of that azimuth
+# density on purpose, not by omission.
+#
+# QT128, d = 0.8 deg. The datasheet 0.4 deg / 1,152,000 pts/s is the 10 Hz
+# figure; the firing rate is fixed, so spinning at 20 Hz halves the azimuth
+# density to 0.8 deg. Over a 180 deg window that is 576,000 pps at 128 channels,
+# hence
+#   20 * 180 * 32 / 0.8 = 144,000 pps
+#
+# sensor_tick is 0.05 to match the launch fixed_delta_seconds default (0.05).
+# At 0.1 the sensors would fire every other frame, and because
+# carla_spawn_objects spawns them on different ticks the four would hold a
+# permanent 0.05 s phase offset: no two clouds would ever share a header stamp,
+# so they could not be merged by stamp. A 20 Hz rotation also needs dt <= 0.05
+# for one message to cover the window once (at dt 0.1 it sweeps it twice).
+sensors:
+  - type: sensor.camera.rgb
+    id: front_camera
+    spawn_point: {x: 1.8, "y": 0.0, z: 1.63076, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    image_size_x: 960
+    image_size_y: 540
+    fov: 128.7
+    sensor_tick: 0.2
+  - type: sensor.camera.rgb
+    id: rear_camera
+    spawn_point: {x: -1.8, "y": 0.0, z: 1.63076, roll: 0.0, pitch: 0.0, yaw: 180.0}
+    image_size_x: 960
+    image_size_y: 540
+    fov: 128.7
+    sensor_tick: 0.2
+  - type: sensor.camera.rgb
+    id: left_front_camera
+    spawn_point: {x: 1.2, "y": 0.95, z: 1.63076, roll: 0.0, pitch: 0.0, yaw: 90.0}
+    image_size_x: 960
+    image_size_y: 540
+    fov: 128.7
+    sensor_tick: 0.2
+  - type: sensor.camera.rgb
+    id: left_rear_camera
+    spawn_point: {x: -1.2, "y": 0.95, z: 1.63076, roll: 0.0, pitch: 0.0, yaw: 90.0}
+    image_size_x: 960
+    image_size_y: 540
+    fov: 128.7
+    sensor_tick: 0.2
+  - type: sensor.camera.rgb
+    id: right_front_camera
+    spawn_point: {x: 1.2, "y": -0.95, z: 1.63076, roll: 0.0, pitch: 0.0, yaw: -90.0}
+    image_size_x: 960
+    image_size_y: 540
+    fov: 128.7
+    sensor_tick: 0.2
+  - type: sensor.camera.rgb
+    id: right_rear_camera
+    spawn_point: {x: -1.2, "y": -0.95, z: 1.63076, roll: 0.0, pitch: 0.0, yaw: -90.0}
+    image_size_x: 960
+    image_size_y: 540
+    fov: 128.7
+    sensor_tick: 0.2
+
+  # Chase camera for report/video capture and for watching a run in RViz (the
+  # default config has a Chase Camera panel). Pose mirrors follow_ego_spectator's
+  # UE view (distance 18, height 10, pitch -25 in CARLA convention). Pitch here
+  # is ROS convention and the bridge negates it, so POSITIVE pitch looks DOWN.
+  # ignore_camera_overrides: viz-only camera keeps native res/tick even when
+  # camera_image_size_*_override shrinks the surround cameras for GPU headroom.
+  - type: sensor.camera.rgb
+    id: chase_camera
+    spawn_point: {x: -8.0, "y": 0.0, z: 4.5, roll: 0.0, pitch: 20.0, yaw: 0.0}
+    image_size_x: 1280
+    image_size_y: 720
+    fov: 90.0
+    sensor_tick: 0.2
+    ignore_camera_overrides: true
+
+  # 32 uniform channels over the OT128/QT128 -25..+15 deg window (40 deg)
+  # give 40 / 31 = 1.2903226 deg vertical spacing.
+  - type: sensor.lidar.ray_cast
+    id: front_ot128
+    spawn_point: {x: 1.8, "y": 0.0, z: 1.53076, roll: 0.0, pitch: 0.0, yaw: 0.0}
+    range: 76.4
+    sensor_tick: 0.05
+    rotation_frequency: 20.0
+    channels: 32
+    points_per_second: 288000
+    horizontal_fov: 180.0
+    upper_fov: 15.0
+    lower_fov: -25.0
+    noise_stddev: 0.03
+    min_range: 0.3  # OT128 spec minimum range (m); needs a server with the min_range attribute
+    dropoff_general_rate: 0.0
+    dropoff_intensity_limit: 1.0
+    dropoff_zero_intensity: 0.0
+  - type: sensor.lidar.ray_cast
+    id: rear_ot128
+    spawn_point: {x: -1.8, "y": 0.0, z: 1.53076, roll: 0.0, pitch: 0.0, yaw: 180.0}
+    range: 76.4
+    sensor_tick: 0.05
+    rotation_frequency: 20.0
+    channels: 32
+    points_per_second: 288000
+    horizontal_fov: 180.0
+    upper_fov: 15.0
+    lower_fov: -25.0
+    noise_stddev: 0.03
+    min_range: 0.3  # OT128 spec minimum range (m); needs a server with the min_range attribute
+    dropoff_general_rate: 0.0
+    dropoff_intensity_limit: 1.0
+    dropoff_zero_intensity: 0.0
+  - type: sensor.lidar.ray_cast
+    id: left_mid_qt128
+    spawn_point: {x: 0.0, "y": 0.95, z: 1.53076, roll: 0.0, pitch: 0.0, yaw: 90.0}
+    range: 20.0
+    sensor_tick: 0.05
+    rotation_frequency: 20.0
+    channels: 32
+    points_per_second: 144000
+    horizontal_fov: 180.0
+    upper_fov: 15.0
+    lower_fov: -25.0
+    noise_stddev: 0.03
+    min_range: 0.05  # QT128 spec minimum range (m); needs a server with the min_range attribute
+    dropoff_general_rate: 0.0
+    dropoff_intensity_limit: 1.0
+    dropoff_zero_intensity: 0.0
+  - type: sensor.lidar.ray_cast
+    id: right_mid_qt128
+    spawn_point: {x: 0.0, "y": -0.95, z: 1.53076, roll: 0.0, pitch: 0.0, yaw: -90.0}
+    range: 20.0
+    sensor_tick: 0.05
+    rotation_frequency: 20.0
+    channels: 32
+    points_per_second: 144000
+    horizontal_fov: 180.0
+    upper_fov: 15.0
+    lower_fov: -25.0
+    noise_stddev: 0.03
+    min_range: 0.05  # QT128 spec minimum range (m); needs a server with the min_range attribute
+    dropoff_general_rate: 0.0
+    dropoff_intensity_limit: 1.0
+    dropoff_zero_intensity: 0.0
