@@ -1,0 +1,9 @@
+carla_snu_taxi_project
+Copyright 2026 SNU-Tak
+
+This repository is based on INRoL-HSB/carla_hsb_project (a private repository
+of the INRoL lab, Apache-2.0 in its package manifests) and was modified for the
+SNU Taxi project: renamed packages (snu_taxi_*), a bringup for the SNU campus
+map and the vehicle.snu.zoox, a shared actuation chain for the sampling and RL
+planners, CARLA ground-truth perception, and removed lab-specific planners,
+controllers, sensors and tools.

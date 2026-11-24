@@ -158,3 +158,9 @@ carla_control_adapter ── /carla/<ego>/vehicle_control_cmd ──► CARLA
 - 카메라·LiDAR 구성은 `config/sensor_profiles/zoox_ot128_2_qt128_2_realtime.yaml` 하나이고
   (`spawn_rgb_camera` / `spawn_lidar`로 켭니다).
 - `scripts/run_traffic.sh`로 스택이 떠 있는 동안 트래픽만 따로 켜고 끌 수 있습니다.
+
+## 출처·라이선스
+
+INRoL 연구실의 `INRoL-HSB/carla_hsb_project`(비공개)를 가져와 SNU Taxi 프로젝트에 맞게 수정해 사용했습니다.
+SNU 캠퍼스 지도와 zoox 차량용 bringup, 두 planner가 함께 쓰는 구동 체인, CARLA GT perception 연결을 넣고,
+연구실 전용 planner·제어기·센서·도구는 뺐습니다. 라이선스는 Apache-2.0입니다([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)).

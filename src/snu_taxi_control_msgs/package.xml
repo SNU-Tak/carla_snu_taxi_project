@@ -7,7 +7,7 @@
     제어 체인 메시지: actuation → 하위 제어기 (ControlCommand) → CARLA 어댑터 (ActuatorCommand).
   </description>
   <maintainer email="41465092+junhakim308@users.noreply.github.com">junhakim308</maintainer>
-  <license>MIT</license>
+  <license>Apache-2.0</license>
   <author email="41465092+junhakim308@users.noreply.github.com">junhakim308</author>
   <author email="186244592+Yong-m@users.noreply.github.com">Yong-m</author>
 

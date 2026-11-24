@@ -10,7 +10,7 @@
     carla_control_adapter: ActuatorCommand -> CARLA 차량 명령 (조향 정규화, 워치독, 바퀴 속도 기반 속도 안전장치).
   </description>
   <maintainer email="41465092+junhakim308@users.noreply.github.com">junhakim308</maintainer>
-  <license>MIT</license>
+  <license>Apache-2.0</license>
   <author email="41465092+junhakim308@users.noreply.github.com">junhakim308</author>
   <author email="186244592+Yong-m@users.noreply.github.com">Yong-m</author>
 
