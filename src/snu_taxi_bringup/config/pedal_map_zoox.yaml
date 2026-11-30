@@ -1,10 +1,11 @@
 # Pedal map of vehicle.snu.zoox (suspension natural frequency 7.0), the low-level
 # chain's accel command -> throttle / brake table. Chosen with pedal_map:=pedal_map_zoox.yaml (the launch default).
 #
-# Generated 2026-11-17 by eval/harness/make_pedal_map.py from
-#   eval/results/actuation_char/zoox_susp7_pedal_20261117 (term-project workspace, not in this repo)
+# Generated 2026-11-30 by eval/harness/make_pedal_map.py from
+#   /home/kimjunha/Research/smart_autonomous_system/term_project/eval/results/actuation_char/zoox_susp7_pedal_20261117
 #   accel_table.csv sha256 f43716ad980a4a0fea0ee86a5eb7ae3ef647ce262628f3cf966c68e3ceb25acb
 #   brake_table.csv sha256 2fb500ac1a7922305759eb6803755c4e33dc37ded521e6e7b236f0eb19836106
+#   /home/kimjunha/Research/smart_autonomous_system/term_project/eval/results/actuation_char/zoox_pedal_hi_throttle_20261130/accel_table.csv (throttle 0.9, 1) sha256 ade8409c74649b6f6d4fb53dbc6d7615387b3bb92380248d164c3f96f77edd85
 # Measured with eval/harness/actuation_char.py pedal: flat straight (road 9 lane -1),
 # synchronous 0.05 s, each throttle level held from rest, 4 and 7.5 m/s, each brake
 # level held from 9.2 m/s to rest. Values are dv/dt [m/s^2] by speed bin.
@@ -57,17 +58,17 @@
 
 pedal_map:
   control_pedal_map_speeds: [1.5, 2, 3, 4, 5, 6, 7, 8, 9]   # [m/s]
-  control_pedal_map_throttle: [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.75]   # 0.0 = coast
+  control_pedal_map_throttle: [0.0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.5, 0.75, 0.9, 1]   # 0.0 = coast
   control_pedal_map_throttle_accel: [   # speed (rows) x throttle (columns) [m/s^2]
-    -0.142, 0.058, 0.219, 0.371, 0.525, 0.683, 0.836, 0.992, 1.155, 1.494, 2.337,
-    -0.161, 0.045, 0.189, 0.346, 0.501, 0.656, 0.812, 0.967, 1.123, 1.436, 2.225,
-    -0.199, -0.023, 0.139, 0.300, 0.461, 0.621, 0.782, 0.943, 1.104, 1.427, 2.237,
-    -0.237, -0.090, 0.087, 0.254, 0.420, 0.586, 0.752, 0.918, 1.085, 1.418, 2.257,
-    -0.298, -0.107, 0.051, 0.206, 0.377, 0.547, 0.718, 0.889, 1.062, 1.408, 2.276,
-    -0.334, -0.177, -0.002, 0.171, 0.338, 0.514, 0.690, 0.866, 1.044, 1.399, 2.293,
-    -0.421, -0.247, -0.056, 0.114, 0.305, 0.477, 0.659, 0.841, 1.023, 1.389, 2.311,
-    -0.483, -0.289, -0.109, 0.066, 0.247, 0.446, 0.633, 0.814, 1.002, 1.376, 2.289,
-    -0.546, -0.331, -0.162, 0.045, 0.206, 0.393, 0.580, 0.766, 0.950, 1.315, 2.216]
+    -0.142, 0.058, 0.219, 0.371, 0.525, 0.683, 0.836, 0.992, 1.155, 1.494, 2.337, 2.786, 3.158,
+    -0.161, 0.045, 0.189, 0.346, 0.501, 0.656, 0.812, 0.967, 1.123, 1.436, 2.225, 2.704, 3.029,
+    -0.199, -0.023, 0.139, 0.300, 0.461, 0.621, 0.782, 0.943, 1.104, 1.427, 2.237, 2.725, 3.049,
+    -0.237, -0.090, 0.087, 0.254, 0.420, 0.586, 0.752, 0.918, 1.085, 1.418, 2.257, 2.763, 3.097,
+    -0.298, -0.107, 0.051, 0.206, 0.377, 0.547, 0.718, 0.889, 1.062, 1.408, 2.276, 2.798, 3.146,
+    -0.334, -0.177, -0.002, 0.171, 0.338, 0.514, 0.690, 0.866, 1.044, 1.399, 2.293, 2.833, 3.196,
+    -0.421, -0.247, -0.056, 0.114, 0.305, 0.477, 0.659, 0.841, 1.023, 1.389, 2.311, 2.865, 3.229,
+    -0.483, -0.289, -0.109, 0.066, 0.247, 0.446, 0.633, 0.814, 1.002, 1.376, 2.289, 2.823, 3.174,
+    -0.546, -0.331, -0.162, 0.045, 0.206, 0.393, 0.580, 0.766, 0.950, 1.315, 2.216, 2.742, 3.094]
   control_pedal_map_brake: [0.02, 0.04, 0.06, 0.08, 0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3, 0.4, 0.6]
   control_pedal_map_brake_accel: [      # speed (rows) x brake (columns) [m/s^2]
     -0.301, -0.509, -0.716, -0.923, -1.130, -1.332, -1.543, -1.750, -1.956, -2.153, -2.358, -2.569, -2.763, -2.990, -3.189, -4.256, -6.465,
@@ -81,6 +82,6 @@ pedal_map:
     -0.746, -0.947, -1.150, -1.352, -1.554, -1.762, -1.962, -2.169, -2.370, -2.576, -2.776, -2.971, -3.169, -3.353, -3.545, -4.425, -5.951]
   control_accel_deadband: 0.01
   control_brake_deadband: 0.05    # the smallest measured brake (0.02) already decelerates 0.16-0.23 m/s^2 beyond coasting
-  control_stop_hold_brake: 0.18   # smallest brake >= 1.92 m/s^2 (holds on 20 % grade, UN R13-H); 1.5 m/s row: 0.18 -> 1.96
-  control_throttle_max: 0.75
+  control_stop_hold_brake: 0.18    # smallest brake >= 1.92 m/s^2 (holds on 20 % grade, UN R13-H); 1.5 m/s row: 0.18 -> 1.96; also holds on -25 % and +19 % (11-30)
+  control_throttle_max: 1.0    # raised from 0.75 on 2026-11-30 (electric-motor assumption): +19 % uphill saturated at +0.76 m/s^2; flat 1.0 = +3.0-3.2 m/s^2
   control_brake_max: 0.6

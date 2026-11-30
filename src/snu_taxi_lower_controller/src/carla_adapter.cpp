@@ -256,6 +256,7 @@ namespace snu_taxi_lower_controller {
     mismatch_since_.reset();
     clear_since_.reset();
     last_now_.reset();
+    before_first_est_ = false;
   }
 
   bool SpeedSafety::on_est(
@@ -337,13 +338,18 @@ namespace snu_taxi_lower_controller {
       reason = r;
       active_since_s = now_s;
       clear_since_.reset();
+      // stale before the first est sample: the car rolls (steep start) before
+      // localization is up, not a localization fault -> hold it, but release
+      // like an overspeed once est is fresh (2026-12-01: latched forever on the
+      // -25 % starts, the stack never moved)
+      before_first_est_ = (*r == SafetyReason::EST_STALE) && !est_t;
       ++episodes;
       return SafetyEvent::TRIGGER;
     }
 
     // localization faults stay latched until restart (fault_latch)
     if (
-      fault_latch &&
+      fault_latch && !before_first_est_ &&
       (reason == SafetyReason::MISMATCH || reason == SafetyReason::EST_STALE)) {
       clear_since_.reset();
       return std::nullopt;

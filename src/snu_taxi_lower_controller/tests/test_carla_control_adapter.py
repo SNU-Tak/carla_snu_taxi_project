@@ -525,6 +525,24 @@ def test_speed_safety_localization_fault_latches_until_restart(ad):
     assert s.update(5.0, 0.0) is None and not s.active
 
 
+def test_speed_safety_stale_before_the_first_est_is_not_latched(ad):
+    """급경사 출발: 위치추정이 뜨기 전에 차가 굴러 EST_STALE 이 걸려도 (고장이 아님) 잡아 두기만 하고,
+    est 가 들어와 2 s 조용하면 풀린다 (2026-12-01: 영원히 latch 돼 스택이 출발 못 함)."""
+    S = ad.SpeedSafety
+    s = S(3.1)
+    assert _fired(_drive(s, 7.0, 3, 0.9)) == [(7.0, S.TRIGGER)] and s.reason == S.EST_STALE
+    ev = _drive(s, 7.15, 20, 0.0)                    # 브레이크로 정지, est 아직 없음
+    t = 7.15 + 20 * TICK
+    ev = _drive(s, t, 60, 0.0, v_est=0.0)            # est 시작, 정지 상태
+    assert S.RELEASE in [e for _, e in ev] and not s.active
+    # est 가 한 번 온 뒤의 끊김은 예전처럼 latch
+    s = S(3.1)
+    s.on_est(50.0, 50.0, 2.0)
+    _drive(s, 50.0, 40, 2.0)
+    assert s.active and s.reason == S.EST_STALE
+    assert _fired(_drive(s, 52.0, 400, 0.0, v_est=0.0)) == [] and s.active
+
+
 def test_speed_safety_overspeed_still_auto_releases_by_default(ad):
     S = ad.SpeedSafety
     s = S(3.1)

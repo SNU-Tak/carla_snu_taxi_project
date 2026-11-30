@@ -196,6 +196,7 @@ namespace snu_taxi_lower_controller {
 
   private:
     std::optional<double> over_since_, mismatch_since_, clear_since_, last_now_;
+    bool before_first_est_ = false;  // EST_STALE fired before any est sample (not latched)
   };
 
   // carla_control_adapter ROS parameters (same names and defaults; the
