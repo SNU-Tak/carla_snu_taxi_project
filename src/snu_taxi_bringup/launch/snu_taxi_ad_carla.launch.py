@@ -863,6 +863,7 @@ def _rl_planner_process(context, ego_role_name, map_dir):
         "checkpoint": str(rl["checkpoint"]),
         "device": rl["device"],
         "map_dir": map_dir,
+        "town": LaunchConfiguration("town").perform(context),   # BEV checkpoints: <town>.h5 of plant2_root
         "speed_limit_kmh": f"{rl['speed_limit_kmh']:.3f}",
         "v_max": f"{rl['speed_limit_kmh'] / 3.6 * 1.2:.3f}",
         "safety_projection": str(rl["safety_projection"]).lower(),
