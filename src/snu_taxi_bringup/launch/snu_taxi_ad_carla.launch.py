@@ -600,7 +600,7 @@ def _launch_choice(context, name, allowed):
 # (snu_taxi_rl_planner running a src/SNU_Tak checkpoint).
 # Both publish (accel, curvature) on /planning/<ego>/command.
 _PLANNERS = ("sampling", "rl")
-_RL_DEFAULT_CHECKPOINT = "runs/sim_v3/rl8/rl_00700.pt"   # under plant2_root
+_RL_DEFAULT_CHECKPOINT = "checkpoints/sim_v13h/sim_v13h_rl_00300.pt"   # under plant2_root (final policy, git LFS)
 
 
 def _resolve_planner(context):
