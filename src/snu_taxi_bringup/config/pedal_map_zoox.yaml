@@ -1,12 +1,12 @@
 # Pedal map of vehicle.snu.zoox (suspension natural frequency 7.0), the low-level
 # chain's accel command -> throttle / brake table. Chosen with pedal_map:=pedal_map_zoox.yaml (the launch default).
 #
-# Generated 2026-11-30 by eval/harness/make_pedal_map.py from
-#   /home/kimjunha/Research/smart_autonomous_system/term_project/eval/results/actuation_char/zoox_susp7_pedal_20261117
-#   accel_table.csv sha256 f43716ad980a4a0fea0ee86a5eb7ae3ef647ce262628f3cf966c68e3ceb25acb
-#   brake_table.csv sha256 2fb500ac1a7922305759eb6803755c4e33dc37ded521e6e7b236f0eb19836106
-#   /home/kimjunha/Research/smart_autonomous_system/term_project/eval/results/actuation_char/zoox_pedal_hi_throttle_20261130/accel_table.csv (throttle 0.9, 1) sha256 ade8409c74649b6f6d4fb53dbc6d7615387b3bb92380248d164c3f96f77edd85
-# Measured with eval/harness/actuation_char.py pedal: flat straight (road 9 lane -1),
+# Generated 2026-11-30 from two pedal characterisation runs in CARLA (measurement scripts and raw
+# tables are not part of this repository; the sha256 identify the tables used):
+#   zoox_susp7_pedal_20261117: accel_table.csv sha256 f43716ad980a4a0fea0ee86a5eb7ae3ef647ce262628f3cf966c68e3ceb25acb
+#                              brake_table.csv sha256 2fb500ac1a7922305759eb6803755c4e33dc37ded521e6e7b236f0eb19836106
+#   zoox_pedal_hi_throttle_20261130 (throttle 0.9, 1): accel_table.csv sha256 ade8409c74649b6f6d4fb53dbc6d7615387b3bb92380248d164c3f96f77edd85
+# Measurement: flat straight (road 9 lane -1),
 # synchronous 0.05 s, each throttle level held from rest, 4 and 7.5 m/s, each brake
 # level held from 9.2 m/s to rest. Values are dv/dt [m/s^2] by speed bin.
 # Below 1.5 m/s the controller holds the 1.5 m/s row (from-rest samples there carry
